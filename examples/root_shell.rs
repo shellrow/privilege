@@ -1,26 +1,24 @@
-use privilege::runas::Command;
+//! Start an interactive administrator shell from a trusted terminal.
+use privilege::Command;
+use std::io;
+use std::process::ExitCode;
 
-/// Get the name of the shell to be run.
-///
-/// On Windows, it defaults to "cmd". On Unix-like systems, it uses the value
-/// of the SHELL environment variable, or "bash" if the variable is not set.
-fn get_shell_name() -> String {
-    #[cfg(windows)]
-    {
-        "cmd".to_string()
-    }
+fn main() -> io::Result<ExitCode> {
+    // Do not select a privileged shell from the caller's SHELL or PATH.
     #[cfg(unix)]
-    {
-        std::env::var("SHELL").unwrap_or_else(|_| "bash".into())
-    }
-}
+    let status = Command::new("/bin/sh").status()?;
+    #[cfg(windows)]
+    let status = Command::new(r"C:\Windows\System32\cmd.exe")
+        .arg("/D")
+        .status()?;
+    #[cfg(not(any(unix, windows)))]
+    return Err(io::ErrorKind::Unsupported.into());
 
-fn main() {
-    println!("Running a root shell ...");
-    let mut cmd: Command = Command::new(get_shell_name());
-
-    match cmd.run() {
-        Ok(status) => println!("Shell exited with status: {}", status),
-        Err(e) => println!("Failed to execute shell with root privileges. {}", e),
-    }
+    #[cfg(any(unix, windows))]
+    Ok(if status.success() {
+        ExitCode::SUCCESS
+    } else {
+        eprintln!("Shell or authorization helper failed with {status}");
+        ExitCode::FAILURE
+    })
 }

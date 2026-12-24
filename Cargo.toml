@@ -2,28 +2,25 @@
 name = "privilege"
 version = "0.3.0"
 edition = "2021"
-authors = ["shellrow <shellrow@protonmail.com>"]
-description = "Cross-platform library for administrative permission handling."
+rust-version = "1.85"
+authors = ["shellrow <shellrow@foctal.com>"]
+description = "Check process privileges and run elevated commands on Linux, macOS, and Windows."
 repository = "https://github.com/shellrow/privilege"
 readme = "README.md"
-keywords = ["privilege","runas", "sudo", "elevated"]
+keywords = ["privilege", "runas", "sudo", "elevated", "uac"]
 license = "MIT"
 
-[dependencies]
+[target.'cfg(unix)'.dependencies]
 libc = "0.2"
-which = "4.3.0"
-
-[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
-security-framework-sys = "2.9.0"
 
 [target.'cfg(windows)'.dependencies.windows-sys]
-version = "0.48.0"
+version = "0.101"
 features = [
-    "Win32_Foundation", 
-    "Win32_Security", 
-    "Win32_System_Threading",
+    "Win32_Foundation",
+    "Win32_Security",
     "Win32_System_Com",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
-    "Win32_System_Registry"
 ]
