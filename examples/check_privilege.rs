@@ -1,9 +1,7 @@
-use privilege;
+use privilege::Privilege;
 
-fn main() {
-    if privilege::user::privileged() {
-        println!("I'm privileged! Running with root or suid privileges.");
-    } else {
-        println!("I'm not privileged! Running with regular user privileges.");
-    }
+fn main() -> std::io::Result<()> {
+    let level = Privilege::current()?;
+    println!("Process privilege: {level:?}");
+    Ok(())
 }
